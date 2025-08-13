@@ -1,22 +1,23 @@
 Conv_mode: 1
 LDPC_mode: 1
 acc_mode: true
-block_num: 8
+block_num: 32
 extra_nums: 10
 high_err_mode: false
 index_length: 10
 input_file_name: data
-output_file_name: decode_result
 input_mode: true
-iterations: 3
-mpi_nums: 2
-msg_length: 10
-name: test
+iterations: 2
+mpi_nums: 8
+msg_length: 25
+name: conv1
+output_file_name: decode_result
 output_mode: true
 pr_dict:
   column: 0
-  pd: 0.01
-  pi: 0.01
-  ps: 0.01
-raw_length: 10
+  ps : 0.02834615385
+  pd : 0.06811538462
+  pi : 0.01353846154
+raw_length: 256
 test_mode: true
+wifi_ldpc_mode: true

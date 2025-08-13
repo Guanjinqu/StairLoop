@@ -122,6 +122,7 @@ class Decode_mpi_unit :
 
             msg_block_L_list_1.append(zeros([v_column,self.msg_length] ))
             msg_block_L_list_2.append(zeros([v_column,self.msg_length] ))
+        for i in range(self.mpi_block_nums+1):    
             self.fin_msg_block_list_1.append(zeros([v_column,self.msg_length] ))
             self.fin_msg_block_list_2.append(zeros([v_column,self.msg_length] ))
         coding_dict = {}
@@ -162,13 +163,10 @@ class Decode_mpi_unit :
             if now_block_index  == 0 :
                 msg_block_L_list_1[0][now_line_index,:] += L_array_1[self.msg_length+self.index_length:-memory_row]
                 msg_block_L_list_2[0][now_line_index,:] += L_array_2[self.msg_length+self.index_length:-memory_row]
-                self.fin_msg_block_list_1[0][now_line_index,:] += fin_L_array_1[self.msg_length+self.index_length:-memory_row]
-                self.fin_msg_block_list_2[0][now_line_index,:] += fin_L_array_2[self.msg_length+self.index_length:-memory_row]
+
             elif now_block_index  == msg_block_nums:
                 msg_block_L_list_1[now_block_index-1][int(v_column/2+now_line_index),:] += L_array_1[self.index_length:self.msg_length+self.index_length]
                 msg_block_L_list_2[now_block_index-1][int(v_column/2+now_line_index),:] += L_array_2[self.index_length:self.msg_length+self.index_length]
-                self.fin_msg_block_list_1[now_block_index-1][int(v_column/2+now_line_index),:] += fin_L_array_1[self.index_length:self.msg_length+self.index_length]
-                self.fin_msg_block_list_2[now_block_index-1][int(v_column/2+now_line_index),:] += fin_L_array_2[self.index_length:self.msg_length+self.index_length]
             else:
 
                 msg_block_L_list_1[now_block_index-1][int(v_column/2+now_line_index),:] += L_array_1[self.index_length:self.msg_length+self.index_length]
@@ -176,8 +174,6 @@ class Decode_mpi_unit :
                 msg_block_L_list_2[now_block_index-1][int(v_column/2+now_line_index),:] += L_array_2[self.index_length:self.msg_length+self.index_length]
                 msg_block_L_list_2[now_block_index][now_line_index,:] += L_array_2[self.msg_length+self.index_length:-memory_row]
 
-                self.fin_msg_block_list_1[now_block_index-1][int(v_column/2+now_line_index),:] += fin_L_array_1[self.index_length:self.msg_length+self.index_length]
-                self.fin_msg_block_list_1[now_block_index][now_line_index,:] += fin_L_array_1[self.msg_length+self.index_length:-memory_row]
                 self.fin_msg_block_list_2[now_block_index-1][int(v_column/2+now_line_index),:] += fin_L_array_2[self.index_length:self.msg_length+self.index_length]
                 self.fin_msg_block_list_2[now_block_index][now_line_index,:] += fin_L_array_2[self.msg_length+self.index_length:-memory_row]
  
@@ -293,12 +289,36 @@ class Decode_mpi_unit :
 
  
 
+        self.get_fin_msg(self.fin_msg_block_list_1,self.fin_msg_block_list_2,2)
+
+        if self.rank == 0:
+
+            self.fin_msg_block_list =self.fin_msg_block_list[1:-1]
+        else:
+
+            self.fin_msg_block_list = self.fin_msg_block_list[:-1]
+
+        recv_fin = self.comm.gather(self.fin_msg_block_list,root = 0)
+        output_list = [self.pr_dict]
+        if self.rank == 0 :
+            self.fin_msg_block_list = []
+            for i in recv_fin :
+
+                self.fin_msg_block_list += i
+            if self.acc_mode == True:
+                error_name = "error_log0"
+                self.error_file = open(error_name,"w")
+                now_result = self.Acc()
+                self.error_file.close()
+                output_list.append(now_result) 
+
+
 
 
 
 
         
-        output_list = [self.pr_dict]
+
         for nothing in range(self.iterations-1):
 
             ex_msg_list_1 = copy.deepcopy(msg_block_L_list_1)
@@ -502,13 +522,16 @@ class Decode_mpi_unit :
 
                     self.fin_msg_block_list += i
                 if self.acc_mode == True:
+                    error_name = "error_log"+str(nothing+1)
+                    self.error_file = open(error_name,"w")
                     now_result = self.Acc()
+                    self.error_file.close()
                     output_list.append(now_result)
         MPI.Detach_buffer()
         if self.rank == 0 :
             name = self.msg_name + "_ACC"
-            output_list.append(self.G_matrix)
-
+            #output_list.append(self.G_matrix)
+            print(output_list)
             if self.output_mode == True :
                 output_info = ""
                 output_dict = {0:"A",1:"T",2:"G",3:"C"}

@@ -1,7 +1,7 @@
 
 from numpy import array
 import commpy.channelcoding.convcode as cc
-from encode import Encode_unit
+
 from load_conf import load_config,get_label
 import numpy as np
 
@@ -20,6 +20,19 @@ pr_dict = config_dict["pr_dict"]
 
 name= config_dict["name"]
 
+if config_dict["wifi_ldpc_mode"] == True:
+    from encode_wifi import Encode_unit
+    from utilities import get_systematic_LDPC
+    from bitstring import BitArray, Bits
+    from ldpc.decoder import DecoderWiFi, bsc_llr
+    from ldpc.encoder import EncoderWiFi
+    from ldpc.wifi_spec_codes import WiFiSpecCode
+    from ldpc.utils import QCFile
+    enc = EncoderWiFi(WiFiSpecCode.N1296_R12)
+    h = enc.h
+    H_matrix, G_matrix = get_systematic_LDPC(h)
+else:
+    from encode import Encode_unit
 
 unit1 = Encode_unit (
     G_matrix ,

@@ -4,10 +4,10 @@
 from pyldpc import utils
 import copy
 import math
-from numpy import NaN, array, zeros, exp, log, empty, arctanh, tanh
+
 import numpy as np
 from functools import reduce
-
+from numpy import NaN, array, zeros, exp, log, empty, arctanh, tanh
 from scipy.sparse import csr_matrix
 import random
 random.seed(1)
